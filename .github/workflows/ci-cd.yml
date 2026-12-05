@@ -31,7 +31,7 @@ jobs:
       - name: Desplegar contenedores con persistencia
         run: |
           mkdir -p /home/nicole/despliegue-cicd
-          cp -r * /home/nicole/despliegue-cicd/
+          cp -rf * /home/nicole/despliegue-cicd/
           cd /home/nicole/despliegue-cicd
-          docker compose up -d
+          docker compose up -d --build --force-recreate
           docker compose ps
