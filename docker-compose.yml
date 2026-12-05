@@ -1,0 +1,39 @@
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: sis624-mongodb
+    restart: always
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app-net
+
+  backend:
+    build: ./spring-boot-server
+    container_name: sis624-backend
+    restart: always
+    ports:
+      - "8081:8080"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/bezkoder_db
+    depends_on:
+      - mongodb
+    networks:
+      - app-net
+
+  frontend:
+    build: ./angular-14-client
+    container_name: sis624-frontend
+    restart: always
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+    networks:
+      - app-net
+
+volumes:
+  mongo_data:
+
+networks:
+  app-net:

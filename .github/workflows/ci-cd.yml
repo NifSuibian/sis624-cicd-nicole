@@ -1,0 +1,37 @@
+name: CI/CD Pipeline SIS-624
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar estructura y Docker Compose
+        run: |
+          docker compose config -q
+          test -f spring-boot-server/Dockerfile
+          test -f angular-14-client/Dockerfile
+
+  build:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagenes Docker
+        run: docker compose build
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desplegar contenedores con persistencia
+        run: |
+          mkdir -p /home/nicole/despliegue-cicd
+          cp -r * /home/nicole/despliegue-cicd/
+          cd /home/nicole/despliegue-cicd
+          docker compose up -d
+          docker compose ps
